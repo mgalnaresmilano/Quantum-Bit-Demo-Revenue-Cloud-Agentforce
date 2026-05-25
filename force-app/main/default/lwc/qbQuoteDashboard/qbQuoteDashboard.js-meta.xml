@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>QuantumBit Quote-to-Cash Dashboard</masterLabel>
+    <description>Cuadro de mandos ejecutivo Quote-to-Cash adaptado al catálogo QuantumBit: pipeline, win rate, tendencias, top productos (hardware/software/bundles), descuentos enterprise y ranking de comerciales.</description>
+    <targets>
+        <target>lightning__HomePage</target>
+        <target>lightning__AppPage</target>
+    </targets>
+</LightningComponentBundle>

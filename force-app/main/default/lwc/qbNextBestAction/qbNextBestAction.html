@@ -1,0 +1,85 @@
+<template>
+    <div class="qb-nba-header">
+        <div class="qb-nba-header-icon">
+            <lightning-icon icon-name="standard:einstein_replies" size="x-small"></lightning-icon>
+        </div>
+        <div class="qb-nba-header-text">
+            <h2 class="qb-nba-title">Next Best Action</h2>
+            <p class="qb-nba-subtitle">QuantumBit AI &bull; Análisis en tiempo real</p>
+        </div>
+        <div class="qb-nba-pulse"></div>
+    </div>
+
+    <div class="qb-nba-list">
+        <template for:each={recommendations} for:item="rec">
+            <div key={rec.key} class="qb-nba-card">
+                <div class="qb-nba-card-top">
+                    <span class={rec.rankClass}>{rec.rank}</span>
+                    <span class="qb-nba-confidence" style={rec.confidenceStyle}>
+                        <lightning-icon icon-name="utility:sparkle" size="xx-small" class="sparkle-icon"></lightning-icon>
+                        {rec.confidence}%
+                    </span>
+                </div>
+                <h3 class="qb-nba-card-title">{rec.title}</h3>
+                <p class="qb-nba-card-reason">{rec.reason}</p>
+                <div class="qb-nba-card-meta">
+                    <span class="qb-nba-revenue">
+                        <lightning-icon icon-name="utility:trending" size="xx-small" class="meta-icon"></lightning-icon>
+                        {rec.revenue}
+                    </span>
+                    <span class="qb-nba-products">{rec.productCount} productos</span>
+                </div>
+
+                <div class="qb-stock-section">
+                    <button class="qb-stock-toggle" data-key={rec.key} onclick={handleToggleStock}
+                            aria-expanded={rec.stockExpanded}>
+                        <lightning-icon icon-name="utility:package" size="xx-small" class="qb-stock-toggle-icon"></lightning-icon>
+                        <span class="qb-stock-toggle-label">Existencias</span>
+                        <template lwc:if={rec.allInStock}>
+                            <span class="qb-stock-badge qb-stock-badge--ok">Disponible</span>
+                        </template>
+                        <template lwc:else>
+                            <span class="qb-stock-badge qb-stock-badge--warn">Stock limitado</span>
+                        </template>
+                        <span class="qb-stock-total">Total: {rec.totalStock} uds.</span>
+                        <lightning-icon
+                            icon-name={rec.stockChevronIcon}
+                            size="xx-small"
+                            class="qb-stock-chevron">
+                        </lightning-icon>
+                    </button>
+
+                    <template lwc:if={rec.stockExpanded}>
+                        <div class="qb-stock-table" role="list" aria-label="Existencias por producto">
+                            <template for:each={rec.enrichedProducts} for:item="prod">
+                                <div key={prod.id} class="qb-stock-row" role="listitem">
+                                    <span class={prod.stockClass}></span>
+                                    <span class="qb-stock-name">{prod.name}</span>
+                                    <div class="qb-stock-bar-wrap">
+                                        <div class={prod.barClass} style={prod.barStyle}></div>
+                                    </div>
+                                    <span class="qb-stock-qty">+ {prod.stockFormatted}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+
+                <button class="qb-nba-btn" data-key={rec.key} onclick={handleCreateQuote} disabled={isProcessing}>
+                    <template lwc:if={rec.isLoading}>
+                        <lightning-spinner alternative-text="Creando..." size="small" class="btn-spinner"></lightning-spinner>
+                    </template>
+                    <template lwc:else>
+                        <lightning-icon icon-name="utility:new" size="xx-small" class="btn-icon"></lightning-icon>
+                        Crear Presupuesto
+                    </template>
+                </button>
+            </div>
+        </template>
+    </div>
+
+    <div class="qb-nba-footer">
+        <lightning-icon icon-name="utility:info_alt" size="xx-small" class="footer-icon"></lightning-icon>
+        <span>Basado en historial de quotes, cross-sell pairs y perfil de cuenta enterprise</span>
+    </div>
+</template>

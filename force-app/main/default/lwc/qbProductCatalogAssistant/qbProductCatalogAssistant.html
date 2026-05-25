@@ -1,0 +1,199 @@
+<template>
+    <!-- HEADER -->
+    <div class="pca-header">
+        <div class="pca-header-icon">
+            <lightning-icon icon-name="standard:product" size="x-small"></lightning-icon>
+        </div>
+        <div class="pca-header-text">
+            <h2 class="pca-title">Smart Catalog</h2>
+            <p class="pca-subtitle">QuantumBit AI &bull; Stock verification &amp; alternatives</p>
+        </div>
+        <div class="pca-pulse"></div>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="pca-search-area">
+        <div class="pca-search-row">
+            <lightning-input
+                type="search"
+                label="Search product"
+                variant="label-hidden"
+                placeholder="e.g. QB-PowerCore 1600S"
+                value={searchTerm}
+                onchange={handleSearchInput}
+                onkeyup={handleSearchKeyup}
+                disabled={isSearching}
+                class="pca-search-input">
+            </lightning-input>
+            <button class="pca-search-btn" onclick={handleSearch} disabled={searchDisabled}>
+                <template lwc:if={isSearching}>
+                    <lightning-spinner alternative-text="Searching..." size="small" class="btn-spinner"></lightning-spinner>
+                </template>
+                <template lwc:else>
+                    <lightning-icon icon-name="utility:search" size="xx-small" class="btn-icon"></lightning-icon>
+                    Search
+                </template>
+            </button>
+        </div>
+    </div>
+
+    <!-- SEARCHING STATE -->
+    <template lwc:if={isSearching}>
+        <div class="pca-searching">
+            <div class="pca-thinking">
+                <div class="pca-thinking-dot"></div>
+                <div class="pca-thinking-dot"></div>
+                <div class="pca-thinking-dot"></div>
+            </div>
+            <p class="pca-searching-text">Verifying stock and finding alternatives...</p>
+        </div>
+    </template>
+
+    <!-- RESULTS -->
+    <template lwc:if={hasResults}>
+        <div class="pca-results">
+            <!-- NO STOCK WARNING -->
+            <div class="pca-no-stock">
+                <div class="pca-no-stock-header">
+                    <lightning-icon icon-name="utility:warning" size="xx-small" class="pca-warning-icon"></lightning-icon>
+                    <span class="pca-no-stock-title">Out of stock</span>
+                </div>
+                <div class="pca-no-stock-body">
+                    <div class="pca-no-stock-name">{searched.name}</div>
+                    <div class="pca-no-stock-meta">
+                        <span class="pca-sku">SKU: {searched.sku}</span>
+                        <span class="pca-no-stock-badge">No stock</span>
+                    </div>
+                    <div class="pca-no-stock-restock">
+                        <lightning-icon icon-name="utility:clock" size="xx-small" class="restock-icon"></lightning-icon>
+                        Next restock estimated: {searched.restockDate}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ STEP: PRODUCT CARDS ═══ -->
+            <template lwc:if={showCards}>
+                <div class="pca-similar-header">
+                    <lightning-icon icon-name="utility:sparkle" size="xx-small" class="sparkle-icon"></lightning-icon>
+                    <span>3 similar products in stock</span>
+                </div>
+                <div class="pca-alt-list">
+                    <template for:each={alternatives} for:item="alt">
+                        <div key={alt.key} class="pca-alt-card">
+                            <div class="pca-alt-top">
+                                <span class={alt.rankClass}>{alt.rank}</span>
+                                <span class="pca-similarity" style={alt.similarityStyle}>
+                                    <lightning-icon icon-name="utility:sparkle" size="xx-small" class="sparkle-sm"></lightning-icon>
+                                    {alt.similarity}% similar
+                                </span>
+                            </div>
+                            <h3 class="pca-alt-name">{alt.name}</h3>
+                            <p class="pca-alt-reason">{alt.reason}</p>
+                            <div class="pca-alt-meta">
+                                <span class="pca-alt-sku">SKU: {alt.sku}</span>
+                                <span class="pca-alt-price">{alt.priceFormatted}</span>
+                            </div>
+                            <div class="pca-alt-stock-row">
+                                <span class={alt.dotClass}></span>
+                                <span class="pca-alt-stock-label">{alt.stockFormatted} units</span>
+                                <div class="pca-alt-bar-wrap">
+                                    <div class={alt.barClass} style={alt.barStyle}></div>
+                                </div>
+                            </div>
+                            <button class="pca-alt-btn" data-key={alt.key} onclick={handleSelectProduct}>
+                                <lightning-icon icon-name="utility:new" size="xx-small" class="btn-icon"></lightning-icon>
+                                Create Quote
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- ═══ STEP: QUANTITY ═══ -->
+            <template lwc:if={isQuantityStep}>
+                <div class="pca-step-card">
+                    <div class="pca-step-header">
+                        <lightning-icon icon-name="utility:package" size="xx-small" class="step-icon"></lightning-icon>
+                        <span class="pca-step-title">How many units?</span>
+                    </div>
+                    <div class="pca-step-selected">
+                        <span class="pca-step-product">{selectedName}</span>
+                        <span class="pca-step-price">{selectedPriceFormatted}</span>
+                    </div>
+                    <div class="pca-qty-row">
+                        <lightning-input
+                            type="number"
+                            label="Quantity"
+                            value={quantityValue}
+                            min="1"
+                            onchange={handleQuantityChange}
+                            class="pca-qty-input">
+                        </lightning-input>
+                        <div class="pca-qty-total">
+                            <span class="pca-qty-total-label">Estimated total</span>
+                            <span class="pca-qty-total-value">{quantityTotalFormatted}</span>
+                        </div>
+                    </div>
+                    <div class="pca-step-actions">
+                        <button class="pca-btn-secondary" onclick={handleQuantityBack}>
+                            <lightning-icon icon-name="utility:back" size="xx-small" class="btn-icon"></lightning-icon>
+                            Back
+                        </button>
+                        <button class="pca-btn-primary" onclick={handleQuantityConfirm}>
+                            Confirm quantity
+                            <lightning-icon icon-name="utility:forward" size="xx-small" class="btn-icon"></lightning-icon>
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ═══ STEP: ADD ANOTHER? ═══ -->
+            <template lwc:if={isConfirmStep}>
+                <div class="pca-step-card">
+                    <div class="pca-step-header">
+                        <lightning-icon icon-name="utility:add" size="xx-small" class="step-icon"></lightning-icon>
+                        <span class="pca-step-title">Would you like to add another product?</span>
+                    </div>
+                    <div class="pca-confirm-summary">
+                        <lightning-icon icon-name="utility:check" size="xx-small" class="check-icon"></lightning-icon>
+                        <span>{confirmSummary}</span>
+                    </div>
+                    <div class="pca-step-actions">
+                        <button class="pca-btn-secondary" onclick={handleAddAnother}>
+                            <lightning-icon icon-name="utility:add" size="xx-small" class="btn-icon"></lightning-icon>
+                            Yes, add another
+                        </button>
+                        <button class="pca-btn-primary" onclick={handleConfirmCreate}>
+                            <lightning-icon icon-name="utility:new" size="xx-small" class="btn-icon"></lightning-icon>
+                            No, create quote
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ═══ STEP: CREATING ═══ -->
+            <template lwc:if={isCreating}>
+                <div class="pca-step-card pca-creating-card">
+                    <lightning-spinner alternative-text="Creating quote..." size="small"></lightning-spinner>
+                    <p class="pca-creating-text">Generating quote via Revenue Cloud...</p>
+                </div>
+            </template>
+
+            <!-- NEW SEARCH -->
+            <template lwc:if={showCards}>
+                <div class="pca-new-search">
+                    <button class="pca-reset-btn" onclick={handleReset}>
+                        <lightning-icon icon-name="utility:undo" size="xx-small" class="btn-icon"></lightning-icon>
+                        New search
+                    </button>
+                </div>
+            </template>
+        </div>
+    </template>
+
+    <!-- FOOTER -->
+    <div class="pca-footer">
+        <lightning-icon icon-name="utility:info_alt" size="xx-small" class="footer-icon"></lightning-icon>
+        <span>AI analyzes category, attributes &amp; customer purchase history</span>
+    </div>
+</template>

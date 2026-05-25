@@ -1,0 +1,421 @@
+<template>
+    <!-- LOADING -->
+    <template lwc:if={isLoading}>
+        <div class="dashboard-skeleton" role="status" aria-busy="true">
+            <div class="skeleton-header"><div class="skeleton-line skeleton-line--wide"></div><div class="skeleton-line skeleton-line--narrow"></div></div>
+            <div class="skeleton-kpi-row"><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div></div>
+            <div class="skeleton-body"><div class="skeleton-panel"></div><div class="skeleton-panel"></div></div>
+            <span class="slds-assistive-text">Cargando cuadro de mandos...</span>
+        </div>
+    </template>
+
+    <!-- DASHBOARD -->
+    <template lwc:if={hasData}>
+        <div class="dashboard">
+
+            <!-- ═══════════ HEADER ═══════════ -->
+            <header class="dash-header">
+                <div class="dash-header__left">
+                    <div class="dash-header__icon-wrap">
+                        <lightning-icon icon-name="standard:dashboard" size="medium"></lightning-icon>
+                    </div>
+                    <div class="dash-header__text">
+                        <h1 class="dash-title">Quote-to-Cash Command Center</h1>
+                        <p class="dash-subtitle">QuantumBit &bull; Analítica integral de presupuestos &bull; {currentDateFormatted}</p>
+                    </div>
+                </div>
+                <div class="dash-header__right">
+                    <div class="period-tabs" role="tablist" aria-label="Filtro de periodo">
+                        <template for:each={periodOptions} for:item="opt">
+                            <button key={opt.value} class={opt.cssClass} role="tab" aria-selected={opt.isActive} aria-label={opt.label} title={opt.label} data-period={opt.value} onclick={handlePeriodChange}>{opt.label}</button>
+                        </template>
+                    </div>
+                    <lightning-button-icon icon-name="utility:refresh" alternative-text="Actualizar" title="Actualizar" variant="border-filled" onclick={handleRetry}></lightning-button-icon>
+                </div>
+            </header>
+
+            <!-- ═══════════ KPI ROW ═══════════ -->
+            <section class="kpi-row" aria-label="KPIs">
+                <div class="kpi" data-kpi="pipeline">
+                    <div class="kpi__accent kpi__accent--blue"></div>
+                    <div class="kpi__body">
+                        <span class="kpi__label">Pipeline Total</span>
+                        <span class="kpi__value">{formattedPipeline}</span>
+                        <div class="kpi__trend">
+                            <lightning-icon icon-name={pipelineTrendIcon} size="xx-small" class={pipelineTrendClass}></lightning-icon>
+                            <span class={pipelineTrendClass}>{pipelineTrendText}</span>
+                        </div>
+                    </div>
+                    <div class="kpi__sparkline">
+                        <svg class="sparkline-svg" viewBox="0 0 120 32" preserveAspectRatio="none" role="img" aria-label="Tendencia"><polyline points={pipelineSparkline} fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>
+                    </div>
+                </div>
+
+                <div class="kpi" data-kpi="won">
+                    <div class="kpi__accent kpi__accent--green"></div>
+                    <div class="kpi__body">
+                        <span class="kpi__label">Cerrado Ganado</span>
+                        <span class="kpi__value">{formattedClosedWon}</span>
+                        <span class="kpi__extra">{acceptedCount} presupuestos</span>
+                    </div>
+                </div>
+
+                <div class="kpi" data-kpi="quotes">
+                    <div class="kpi__accent kpi__accent--purple"></div>
+                    <div class="kpi__body">
+                        <span class="kpi__label">Presupuestos</span>
+                        <span class="kpi__value">{totalQuotesFormatted}</span>
+                        <div class="kpi__trend">
+                            <lightning-icon icon-name={quotesTrendIcon} size="xx-small" class={quotesTrendClass}></lightning-icon>
+                            <span class={quotesTrendClass}>{quotesTrendText}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi" data-kpi="winrate">
+                    <div class="kpi__accent kpi__accent--teal"></div>
+                    <div class="kpi__body">
+                        <span class="kpi__label">Win Rate</span>
+                        <span class="kpi__value">{formattedWinRate}</span>
+                        <div class="kpi__gauge"><div class="gauge-track"><div class="gauge-fill" style={winRateGaugeStyle}></div></div></div>
+                    </div>
+                </div>
+
+                <div class="kpi" data-kpi="avgdeal">
+                    <div class="kpi__accent kpi__accent--amber"></div>
+                    <div class="kpi__body">
+                        <span class="kpi__label">Pedido Medio</span>
+                        <span class="kpi__value">{formattedAvgDeal}</span>
+                        <span class="kpi__extra">{formattedAvgDiscount} dto. medio</span>
+                    </div>
+                </div>
+
+                <div class="kpi" data-kpi="velocity">
+                    <div class="kpi__accent kpi__accent--rose"></div>
+                    <div class="kpi__body">
+                        <span class="kpi__label">Velocidad Cierre</span>
+                        <span class="kpi__value">{formattedAvgDays}</span>
+                        <span class="kpi__extra">días de media</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══════════ MAIN GRID ═══════════ -->
+            <div class="main-grid">
+
+                <!-- LEFT COLUMN -->
+                <div class="main-grid__left">
+
+                    <!-- PIPELINE POR ESTADO (14 estados) -->
+                    <section class="panel">
+                        <div class="panel__header">
+                            <lightning-icon icon-name="utility:chart" size="x-small"></lightning-icon>
+                            <h2 class="panel__title">Pipeline por Estado del Presupuesto</h2>
+                            <span class="panel__count">14 estados</span>
+                        </div>
+                        <div class="panel__body">
+                            <template for:each={computedStatusSegments} for:item="seg">
+                                <div key={seg.status} class="status-row" data-status={seg.status} onclick={handleStatusFilter}>
+                                    <div class="status-label"><span class="status-badge" style={seg.badgeStyle}>{seg.status}</span></div>
+                                    <div class="status-bar-track"><div class="status-bar-fill" style={seg.barStyle}></div></div>
+                                    <div class="status-metrics"><span class="status-count">{seg.count}</span><span class="status-value">{seg.formattedValue}</span></div>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- EVOLUCIÓN MENSUAL -->
+                    <section class="panel">
+                        <div class="panel__header">
+                            <lightning-icon icon-name="utility:trending" size="x-small"></lightning-icon>
+                            <h2 class="panel__title">Evolución Mensual (12 meses)</h2>
+                            <div class="panel__header-legend">
+                                <span class="legend-dot legend-dot--blue"></span><span class="legend-text">Total</span>
+                                <span class="legend-dot legend-dot--green"></span><span class="legend-text">Ganados</span>
+                            </div>
+                        </div>
+                        <div class="panel__body">
+                            <div class="bar-chart" role="img" aria-label="Evolución mensual">
+                                <template for:each={computedMonthlyBars} for:item="bar">
+                                    <div key={bar.monthKey} class="bar-col" title={bar.tooltip}>
+                                        <div class="bar-value">{bar.formattedValue}</div>
+                                        <div class="bar-track">
+                                            <div class="bar-fill bar-fill--total" style={bar.totalBarStyle}></div>
+                                            <div class="bar-fill bar-fill--won" style={bar.wonBarStyle}></div>
+                                        </div>
+                                        <div class="bar-label">{bar.monthLabel}</div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- UPSELL & CROSS-SELL -->
+                    <section class="panel">
+                        <div class="panel__header">
+                            <lightning-icon icon-name="utility:trending" size="x-small"></lightning-icon>
+                            <h2 class="panel__title">Upsell &amp; Cross-sell Intelligence</h2>
+                        </div>
+                        <div class="panel__body">
+                            <div class="upsell-summary">
+                                <div class="upsell-card upsell-card--up">
+                                    <span class="upsell-card__icon">&#8593;</span>
+                                    <div class="upsell-card__body">
+                                        <span class="upsell-card__value">{computedUpsellMetrics.upsellRevenue}</span>
+                                        <span class="upsell-card__label">Upsell Revenue</span>
+                                    </div>
+                                    <span class="upsell-card__rate">{computedUpsellMetrics.upsellRate}</span>
+                                </div>
+                                <div class="upsell-card upsell-card--cross">
+                                    <span class="upsell-card__icon">&#8644;</span>
+                                    <div class="upsell-card__body">
+                                        <span class="upsell-card__value">{computedUpsellMetrics.crossSellRevenue}</span>
+                                        <span class="upsell-card__label">Cross-sell Revenue</span>
+                                    </div>
+                                    <span class="upsell-card__rate">{computedUpsellMetrics.crossSellRate}</span>
+                                </div>
+                                <div class="upsell-card upsell-card--items">
+                                    <span class="upsell-card__icon">&#9776;</span>
+                                    <div class="upsell-card__body">
+                                        <span class="upsell-card__value">{computedUpsellMetrics.avgItemsPerQuote}</span>
+                                        <span class="upsell-card__label">Productos/Presupuesto</span>
+                                    </div>
+                                    <span class="upsell-card__rate">{computedUpsellMetrics.repeatCustomerRate} repeat</span>
+                                </div>
+                            </div>
+                            <h3 class="subsection-title">Combinaciones más vendidas</h3>
+                            <template for:each={computedCrossSellPairs} for:item="cs">
+                                <div key={cs.id} class="cross-row">
+                                    <div class="cross-pair">
+                                        <span class="cross-from">{cs.from}</span>
+                                        <span class="cross-arrow">→</span>
+                                        <span class="cross-to">{cs.to}</span>
+                                    </div>
+                                    <div class="cross-bar-track"><div class="cross-bar-fill" style={cs.barWidth}></div></div>
+                                    <div class="cross-stats">
+                                        <span class="cross-freq">{cs.frequency}x</span>
+                                        <span class="cross-rate">{cs.convRate}</span>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- TABLA PRESUPUESTOS -->
+                    <section class="panel panel--table">
+                        <div class="panel__header">
+                            <lightning-icon icon-name="utility:list" size="x-small"></lightning-icon>
+                            <h2 class="panel__title">Últimos Presupuestos</h2>
+                            <template lwc:if={activeStatusFilter}>
+                                <span class="filter-pill"><span>{activeStatusFilter}</span><button class="filter-pill__clear" onclick={clearStatusFilter} aria-label="Eliminar filtro" title="Eliminar filtro">&times;</button></span>
+                            </template>
+                        </div>
+                        <div class="panel__body panel__body--flush">
+                            <template lwc:if={hasFilteredQuotes}>
+                                <div class="table-scroll">
+                                    <table class="data-table" role="grid">
+                                        <thead><tr>
+                                            <th scope="col" class="th-sortable" data-field="quoteNumber" onclick={handleSort}>Nº <lightning-icon lwc:if={isSortQuoteNumber} icon-name={sortIcon} size="xx-small"></lightning-icon></th>
+                                            <th scope="col">Oportunidad</th>
+                                            <th scope="col" class="th-sortable" data-field="status" onclick={handleSort}>Estado <lightning-icon lwc:if={isSortStatus} icon-name={sortIcon} size="xx-small"></lightning-icon></th>
+                                            <th scope="col" class="th-sortable th-right" data-field="totalValue" onclick={handleSort}>Valor <lightning-icon lwc:if={isSortTotalValue} icon-name={sortIcon} size="xx-small"></lightning-icon></th>
+                                            <th scope="col" class="th-right">Líneas</th>
+                                            <th scope="col">Comercial</th>
+                                            <th scope="col" class="th-sortable" data-field="createdDate" onclick={handleSort}>Fecha <lightning-icon lwc:if={isSortCreatedDate} icon-name={sortIcon} size="xx-small"></lightning-icon></th>
+                                        </tr></thead>
+                                        <tbody>
+                                            <template for:each={displayedQuotes} for:item="q">
+                                                <tr key={q.id} class="table-row" data-id={q.id} onclick={handleQuoteClick}>
+                                                    <td class="td-mono">{q.quoteNumber}</td>
+                                                    <td class="td-ellipsis">{q.oppName}</td>
+                                                    <td><span class="table-badge" style={q.statusBadgeStyle}>{q.status}</span></td>
+                                                    <td class="td-right td-bold">{q.formattedValue}</td>
+                                                    <td class="td-right">{q.lineCount}</td>
+                                                    <td class="td-ellipsis">{q.ownerName}</td>
+                                                    <td class="td-muted">{q.formattedDate}</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <div class="empty-state"><p>No hay presupuestos con este filtro</p></div>
+                            </template>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- RIGHT COLUMN -->
+                <div class="main-grid__right">
+
+                    <!-- RECOMENDACIONES IA -->
+                    <section class="panel panel--ai">
+                        <div class="panel__header panel__header--ai">
+                            <lightning-icon icon-name="utility:sparkle" size="x-small"></lightning-icon>
+                            <h2 class="panel__title">Recomendaciones IA</h2>
+                            <span class="ai-badge">Einstein</span>
+                        </div>
+                        <div class="panel__body">
+                            <div class="ai-summary">
+                                <div class="ai-metric">
+                                    <span class="ai-metric__value">{computedAiMetrics.totalRecommendations}</span>
+                                    <span class="ai-metric__label">Sugerencias</span>
+                                </div>
+                                <div class="ai-metric">
+                                    <span class="ai-metric__value">{computedAiMetrics.acceptanceRate}</span>
+                                    <span class="ai-metric__label">Aceptación</span>
+                                </div>
+                                <div class="ai-metric ai-metric--highlight">
+                                    <span class="ai-metric__value">{computedAiMetrics.revenueFromAi}</span>
+                                    <span class="ai-metric__label">Revenue IA</span>
+                                </div>
+                            </div>
+                            <template for:each={computedAiRecommendations} for:item="ai">
+                                <div key={ai.id} class="ai-row">
+                                    <lightning-icon icon-name={ai.icon} size="xx-small"></lightning-icon>
+                                    <div class="ai-row__info">
+                                        <span class="ai-row__type">{ai.type}</span>
+                                        <div class="ai-bar-track"><div class="ai-bar-fill" style={ai.barWidth}></div></div>
+                                    </div>
+                                    <div class="ai-row__stats">
+                                        <span class="ai-row__revenue">{ai.revenue}</span>
+                                        <span class="ai-row__rate">{ai.rate} conv.</span>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- ANTIGÜEDAD PENDIENTES -->
+                    <section class="panel">
+                        <div class="panel__header">
+                            <lightning-icon icon-name="utility:clock" size="x-small"></lightning-icon>
+                            <h2 class="panel__title">Antigüedad Pendientes</h2>
+                            <span class="panel__count">{agingTotalOpen} abiertos</span>
+                        </div>
+                        <div class="panel__body">
+                            <template for:each={computedAgingBuckets} for:item="bucket">
+                                <div key={bucket.label} class="aging-row">
+                                    <span class="aging-label">{bucket.label}</span>
+                                    <div class="aging-bar-track"><div class={bucket.barClass} style={bucket.barStyle}></div></div>
+                                    <span class="aging-count">{bucket.count}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- BUNDLES CONFIGURADOS -->
+                    <section class="panel">
+                        <div class="panel__header">
+                            <lightning-icon icon-name="utility:package" size="x-small"></lightning-icon>
+                            <h2 class="panel__title">Bundles Configurados</h2>
+                        </div>
+                        <div class="panel__body">
+                            <template for:each={computedPacks} for:item="pack">
+                                <div key={pack.id} class="pack-row">
+                                    <div class="pack-info">
+                                        <span class="pack-name">{pack.name}</span>
+                                        <span class="pack-items">{pack.items}</span>
+                                    </div>
+                                    <div class="pack-stats">
+                                        <span class="pack-revenue">{pack.formattedRevenue}</span>
+                                        <div class="pack-meta">
+                                            <span class="pack-sold">{pack.sold} vendidos</span>
+                                            <span class={pack.trendClass}>{pack.trend}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- TOP PRODUCTOS -->
+                    <section class="panel">
+                        <div class="panel__header">
+                            <lightning-icon icon-name="utility:products" size="x-small"></lightning-icon>
+                            <h2 class="panel__title">Top 10 Productos</h2>
+                        </div>
+                        <div class="panel__body">
+                            <template for:each={computedTopProducts} for:item="prod">
+                                <div key={prod.productName} class="product-row">
+                                    <div class="product-rank">{prod.rank}</div>
+                                    <div class="product-info">
+                                        <span class="product-name">{prod.productName}</span>
+                                        <span class="product-meta">{prod.quoteAppearances} quotes &bull; {prod.formattedQty} uds</span>
+                                    </div>
+                                    <div class="product-value">
+                                        <span class="product-revenue">{prod.formattedRevenue}</span>
+                                        <template lwc:if={prod.hasDiscount}><span class="product-discount">-{prod.formattedDiscount}%</span></template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- DESCUENTOS: DISTRIBUCIÓN + POR TIPO -->
+                    <section class="panel">
+                        <div class="panel__header">
+                            <lightning-icon icon-name="utility:percent" size="x-small"></lightning-icon>
+                            <h2 class="panel__title">Análisis de Descuentos</h2>
+                        </div>
+                        <div class="panel__body">
+                            <div class="discount-grid">
+                                <template for:each={computedDiscountBuckets} for:item="disc">
+                                    <div key={disc.label} class="discount-cell">
+                                        <div class="donut-gauge" style={disc.gaugeStyle} role="img" aria-label={disc.ariaLabel}><div class="donut-inner"><span class="donut-value">{disc.formattedPct}</span></div></div>
+                                        <span class="discount-label">{disc.label}</span>
+                                        <span class="discount-count">{disc.count} líneas</span>
+                                    </div>
+                                </template>
+                            </div>
+                            <h3 class="subsection-title">Descuentos por Tipo</h3>
+                            <template for:each={computedDiscountByType} for:item="dt">
+                                <div key={dt.id} class="dtype-row">
+                                    <div class="dtype-info">
+                                        <span class="dtype-name">{dt.type}</span>
+                                        <div class="dtype-bar-track"><div class="dtype-bar-fill" style={dt.barWidth}></div></div>
+                                    </div>
+                                    <div class="dtype-stats">
+                                        <span class="dtype-avg">{dt.avgDiscount}</span>
+                                        <span class="dtype-impact">{dt.impact}</span>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- RANKING COMERCIALES -->
+                    <section class="panel">
+                        <div class="panel__header">
+                            <lightning-icon icon-name="utility:user" size="x-small"></lightning-icon>
+                            <h2 class="panel__title">Ranking Comerciales</h2>
+                        </div>
+                        <div class="panel__body">
+                            <template for:each={computedRepLeaderboard} for:item="rep">
+                                <div key={rep.repId} class="rep-row">
+                                    <div class="rep-position">{rep.position}</div>
+                                    <div class="rep-avatar" style={rep.avatarStyle}>{rep.initials}</div>
+                                    <div class="rep-info">
+                                        <span class="rep-name">{rep.repName}</span>
+                                        <div class="rep-bar-track"><div class="rep-bar-fill" style={rep.barStyle}></div></div>
+                                    </div>
+                                    <div class="rep-stats">
+                                        <span class="rep-value">{rep.formattedValue}</span>
+                                        <span class="rep-winrate">{rep.formattedWinRate} win</span>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <footer class="dash-footer">
+                <span>QuantumBit Quote-to-Cash Analytics &bull; Powered by Salesforce Revenue Cloud + Einstein AI</span>
+            </footer>
+        </div>
+    </template>
+</template>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPlannerBundle xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <description>QuantumBit Deal Desk SaaS quote analysis, discount compliance review across ARR, MRR, and OneTime categories, and recommendation management</description>
+    <localActionLinks>
+        <genAiFunctionName>AnswerQuestionsWithKnowledge_QB60000fzON</genAiFunctionName>
+    </localActionLinks>
+    <localTopicLinks>
+        <genAiPluginName>Deal_Desk_QB60000fzON</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>GeneralFAQ_QB60000fzON</genAiPluginName>
+    </localTopicLinks>
+    <localTopics>
+        <fullName>GeneralFAQ_QB60000fzON</fullName>
+        <canEscalate>false</canEscalate>
+        <description>This topic is for helping answer customer&apos;s questions by searching through the knowledge articles and providing information from those articles. The questions can be about the company and its products, policies or business procedures</description>
+        <developerName>GeneralFAQ_QB60000fzON</developerName>
+        <genAiPluginInstructions>
+            <description>If the customer&apos;s question is too vague or general, ask for more details and clarification to give a better answer.</description>
+            <developerName>requestmoredetails</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>request-more-details</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>If you are unable to help the customer even after asking clarifying questions, ask if they want to escalate this issue to a live agent.</description>
+            <developerName>unabletohelpafterclarifying</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>unable-to-help-after-clarifying</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>If you are unable to answer customer&apos;s questions, ask if they want to escalate this issue to a live agent.</description>
+            <developerName>unabletoanswerquestions</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>unable-to-answer-questions</masterLabel>
+            <sortOrder>2</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Never provide generic information, advice or troubleshooting steps, unless retrieved from searching knowledge articles.</description>
+            <developerName>avoidgenericinformation</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>avoid-generic-information</masterLabel>
+            <sortOrder>3</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Include sources in your response when available from the knowledge articles, otherwise proceed without them.</description>
+            <developerName>includearticlesources</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>include-article-sources</masterLabel>
+            <sortOrder>4</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>AnswerQuestionsWithKnowledge_QB6000008Sk</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>AnswerQuestionsWithKnowledge_QB6000008Sk</fullName>
+            <description>Answers questions about company policies and procedures, troubleshooting steps, or product information. For example: “What is your return policy?” “How do I fix an issue?” or “What features does a product have?”</description>
+            <developerName>AnswerQuestionsWithKnowledge_QB6000008Sk</developerName>
+            <invocationTarget>streamKnowledgeSearch</invocationTarget>
+            <invocationTargetType>standardInvocableAction</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>AnswerQuestionsWithKnowledge</localDeveloperName>
+            <masterLabel>Answer Questions with Knowledge</masterLabel>
+            <progressIndicatorMessage>Getting answers</progressIndicatorMessage>
+            <source>EmployeeCopilot__AnswerQuestionsWithKnowledge</source>
+        </localActions>
+        <localDeveloperName>GeneralFAQ</localDeveloperName>
+        <masterLabel>General FAQ</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>Your job is solely to help with issues and answer questions about the company, its products, procedures, or policies by searching knowledge articles.</scope>
+        <source>SvcCopilotTmpl__GeneralFAQ</source>
+    </localTopics>
+    <localTopics>
+        <fullName>Deal_Desk_QB60000fzON</fullName>
+        <canEscalate>false</canEscalate>
+        <description>QuantumBit Deal Desk SaaS quote analysis, discount compliance review, and recommendation management</description>
+        <developerName>Deal_Desk_QB60000fzON</developerName>
+        <genAiPluginInstructions>
+            <description>When the user asks to review or score a quote, use the Score Quote for Deal Desk action with the current Quote record ID</description>
+            <developerName>instructions_qb_0</developerName>
+            <language>en_US</language>
+            <masterLabel>instructions_qb_0</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Present the analysis results clearly, organized by revenue category (ARR, MRR, OneTime) and product sub-category (Platform, API, Automation, Maintenance, Services). Mention the QuantumBit strategy used (e.g., Multi-Year Commitment, API Volume Tier, Platform Floor, Services Margin, Maintenance Anchor) for each recommendation</description>
+            <developerName>instructions_qb_1</developerName>
+            <language>en_US</language>
+            <masterLabel>instructions_qb_1</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>When the user confirms they want to apply recommendations, use the Apply Deal Desk Recommendations action</description>
+            <developerName>instructions_qb_2</developerName>
+            <language>en_US</language>
+            <masterLabel>instructions_qb_2</masterLabel>
+            <sortOrder>2</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Always ask for confirmation before applying discount changes</description>
+            <developerName>instructions_qb_3</developerName>
+            <language xsi:nil="true"/>
+            <masterLabel>Instruction 1</masterLabel>
+            <sortOrder>3</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Score_Quote_for_Deal_Desk_QB6000008Sp</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>Apply_Deal_Desk_Recommendations_QB6000008Sp</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Apply_Deal_Desk_Recommendations_QB6000008Sp</fullName>
+            <description>Applies the recommended discount adjustments from DealDesk Recommendation records to the associated QuoteLineItems on the given QuantumBit SaaS Quote. Returns a confirmation message with the count of lines updated. Use when user says apply recommendations, apply discounts, or update the quote.</description>
+            <developerName>Apply_Deal_Desk_Recommendations_QB6000008Sp</developerName>
+            <invocationTarget>QbDealDeskApplyRecommendations</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Apply_Deal_Desk_Recommendations</localDeveloperName>
+            <masterLabel>Apply Deal Desk Recommendations</masterLabel>
+            <progressIndicatorMessage>Applying Recommendations</progressIndicatorMessage>
+        </localActions>
+        <localActions>
+            <fullName>Score_Quote_for_Deal_Desk_QB6000008Sp</fullName>
+            <description>Analyzes a QuantumBit SaaS quote for Deal Desk compliance. Evaluates discount levels across ARR, MRR, and OneTime revenue categories and product sub-categories (Platform, API, Automation, Maintenance, Services), creates DealDesk Recommendation records using SaaS-specific strategies (Multi-Year Commitment, API Volume Tier, Platform Floor, Services Margin, Maintenance Anchor), calculates commission impact, and returns a detailed analysis summary. Use when user says score my quote, review this quote, or analyze discounts.</description>
+            <developerName>Score_Quote_for_Deal_Desk_QB6000008Sp</developerName>
+            <invocationTarget>QbDealDeskAnalyzer</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Score_Quote_for_Deal_Desk</localDeveloperName>
+            <masterLabel>Score Quote for Deal Desk</masterLabel>
+            <progressIndicatorMessage>Analyzing Quote</progressIndicatorMessage>
+        </localActions>
+        <localDeveloperName>Deal_Desk</localDeveloperName>
+        <masterLabel>Deal Desk</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>Handles QuantumBit SaaS quote discount analysis, compliance review against discount policies for ARR, MRR, and OneTime revenue categories, sub-category-aware recommendations across Platform, API, Automation, Maintenance, and Services products, commission impact calculations, and applying recommended discount adjustments to quote line items</scope>
+    </localTopics>
+    <masterLabel>QB Deal Desk Agent</masterLabel>
+    <plannerActions>
+        <fullName>AnswerQuestionsWithKnowledge_QB60000fzON</fullName>
+        <description>Answers questions about company policies and procedures, troubleshooting steps, or product information. For example: “What is your return policy?” “How do I fix an issue?” or “What features does a product have?”</description>
+        <developerName>AnswerQuestionsWithKnowledge_QB60000fzON</developerName>
+        <invocationTarget>streamKnowledgeSearch</invocationTarget>
+        <invocationTargetType>standardInvocableAction</invocationTargetType>
+        <isConfirmationRequired>false</isConfirmationRequired>
+        <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+        <localDeveloperName>AnswerQuestionsWithKnowledge</localDeveloperName>
+        <masterLabel>Answer Questions with Knowledge</masterLabel>
+        <progressIndicatorMessage>Getting answers</progressIndicatorMessage>
+        <source>EmployeeCopilot__AnswerQuestionsWithKnowledge</source>
+    </plannerActions>
+    <plannerSurfaces>
+        <adaptiveResponseAllowed>true</adaptiveResponseAllowed>
+        <callRecordingAllowed>false</callRecordingAllowed>
+        <surface>SurfaceAction__Messaging</surface>
+        <surfaceType>Messaging</surfaceType>
+    </plannerSurfaces>
+    <plannerType>AiCopilot__ReAct</plannerType>
+</GenAiPlannerBundle>

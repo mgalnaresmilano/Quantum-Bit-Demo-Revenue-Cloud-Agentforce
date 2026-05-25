@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>QuantumBit Custom Fields</label>
+    <description>Read/edit access to QuantumBit custom fields (Product2.Stock__c, etc.)</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Product2.Stock__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+</PermissionSet>

@@ -1,0 +1,29 @@
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+
+.idea/
+.vscode/
+*.iml
+
+.DS_Store
+Thumbs.db
+
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.python-version
+
+node_modules/
+*.log
+*.tmp
+tmp-*/
+
+# Local-only secrets / runs
+.env
+.env.local
+
+# Salesforce CLI auth state
+.sfdx-credentials/

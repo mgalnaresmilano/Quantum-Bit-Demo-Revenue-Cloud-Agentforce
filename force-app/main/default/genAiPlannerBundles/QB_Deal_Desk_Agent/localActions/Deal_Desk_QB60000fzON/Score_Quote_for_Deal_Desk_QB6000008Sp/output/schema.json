@@ -1,0 +1,15 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "analysisResult" : {
+      "title" : "analysisResult",
+      "description" : "The detailed QuantumBit SaaS analysis summary with revenue metrics (ARR, MRR, OneTime), sub-category recommendations (Platform, API, Automation, Maintenance, Services), and commission impact",
+      "lightning:type" : "lightning__richTextType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true,
+      "copilotAction:useHydratedPrompt" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}
